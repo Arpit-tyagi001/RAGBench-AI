@@ -1,0 +1,29 @@
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python cache files
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Environment variables & secrets (NEVER commit API keys)
+.env
+.env.*
+!.env.example
+
+# RAGBench AI experiment outputs & local indexes
+runs/
+data/indexes/
+*.faiss
+*.pkl
+
+# IDE & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

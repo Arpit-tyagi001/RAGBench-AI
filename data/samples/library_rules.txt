@@ -1,0 +1,19 @@
+﻿College Library Rules
+
+Borrowing Limits
+Undergraduate students may borrow up to 4 books at a time for 14 days. Postgraduate students may borrow up to 6 books for 21 days.
+
+Renewals
+A book can be renewed twice online unless another student has reserved it. Renewal requests must be made before the due date.
+
+Late Fines
+The fine for an overdue book is 2 rupees per day per book. Borrowing is blocked once total unpaid fines exceed 100 rupees.
+
+Lost Books
+A lost book must be reported to the librarian within 3 days. The student must pay the current price of the book plus a processing fee of 50 rupees, using Form LIB-204.
+
+Reading Room
+The reading room is open from 8 AM to 8 PM on weekdays and from 9 AM to 2 PM on Saturdays. It is closed on Sundays. Silence must be maintained at all times.
+
+Digital Resources
+Students can access e-journals from campus Wi-Fi or from home using the library VPN. Login credentials are issued by the library desk on request.

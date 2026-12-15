@@ -1,0 +1,29 @@
+Annual Leave
+Every full-time employee receives 24 days of paid vacation per calendar year. Up to 5 unused days may be carried into the following year. Leave requests should be submitted at least two weeks in advance.
+
+Flexible Arrangement
+Staff may do their jobs from their residence on two days each week, subject to manager sign-off. Core collaboration hours are 11 AM to 4 PM, when everyone must be reachable.
+
+Medical Absence
+Employees who are ill receive 10 paid days annually. A doctor's note is required when the absence exceeds 3 consecutive days.
+
+Expense Reimbursement (Policy HPL-98472)
+Claims must be submitted within 30 days of purchase, together with receipts. Approved claims are paid within 10 business days.
+
+Equipment Purchases (Policy HPL-98427)
+Staff may buy a laptop, monitor or keyboard up to 1500 dollars with prior approval from their manager. Purchases above that amount require director approval. Receipts must be uploaded to the finance portal.
+
+Travel Allowance (Policy HPL-11200)
+Employees travelling for business receive a daily allowance of 60 dollars for meals. Flights must be booked at least 14 days ahead through the company travel desk.
+
+IT Support: Error Codes
+Error ERR-4021 means the VPN certificate has expired; renew it in the IT portal under Security. Error ERR-5530 means the account password has expired and must be reset.
+
+Parental Leave
+New parents are entitled to 16 weeks of paid leave. The leave can be taken any time within the first year after the child's birth or adoption.
+
+Performance Reviews
+Reviews take place twice a year, in June and December. Each review covers goals, feedback from peers and a development plan.
+
+Key Contacts
+The HR Director is Priya Raghunathan (extension 4410). The IT helpdesk lead is Marcus Oyelaran (extension 4455).

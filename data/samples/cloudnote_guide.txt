@@ -1,0 +1,22 @@
+﻿CloudNote Product Guide
+
+Plans
+CloudNote Free allows 3 notebooks and 100 MB of storage. CloudNote Pro costs 8 dollars per month and includes unlimited notebooks and 50 GB of storage. CloudNote Team costs 15 dollars per user per month and adds shared workspaces.
+
+Syncing
+Notes sync automatically across devices within a few seconds. If two people edit the same note offline, the most recent edit wins and the older version is saved in version history for 30 days.
+
+API Limits
+The public API allows 100 requests per minute per API key. Exceeding this limit returns HTTP status 429. Wait 60 seconds before retrying.
+
+Error E-1042
+Error E-1042 means the attachment is larger than the allowed size. Free users can attach files up to 10 MB and Pro users up to 200 MB.
+
+Error E-2077
+Error E-2077 means the login token has expired. Sign out and sign in again to get a new token.
+
+Data Export
+Users can export all notes as Markdown or PDF from Settings, then Export. Large exports are emailed as a download link that stays valid for 48 hours.
+
+Cancelling a Subscription
+To cancel, open Billing and choose Cancel Plan. Access to Pro features continues until the end of the billing period, and no refunds are given for partial months.
