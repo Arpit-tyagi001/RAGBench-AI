@@ -9,11 +9,11 @@ class PipelineConfig(BaseModel):
     embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
     retriever_type: Literal["dense", "bm25", "hybrid"] = "hybrid"
     top_k : int = Field(default = 5, ge=1)
-    llm_model: str = "llama-3.1-8b-instant"
+    llm_model: str = "openai/gpt-oss-20b"
     temperature: float = Field(default=0.0, ge=0.0, le=2.0)
     prompt_version: str = "v1"
 
-    @model_validator(model="after")
+    @model_validator(mode="after")
     def validate_overlap(self) -> "PipelineConfig":
         if self.chunk_overlap >= self.chunk_size:
             raise ValueError("chunk overlap must be smaller than chunk_size")

@@ -1,0 +1,1 @@
+RAGBench AI supports local Markdown, PDF, and TXT files. Every answer must cite exact chunk IDs. The office is closed on Sundays.

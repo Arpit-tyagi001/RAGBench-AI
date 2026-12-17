@@ -2,7 +2,7 @@ import pickle
 from pathlib import Path
 import faiss
 import numpy as np
-from rank_bm25 import BM250kapi
+from rank_bm25 import BM25Okapi
 from sentence_transformers import SentenceTransformer
 from app.schemas.contracts import Chunk
 
@@ -12,7 +12,7 @@ class HybridIndex:
         self.embedder = SentenceTransformer(embedding_model_name)
         self.chunks: list[Chunk] = []
         self.faiss_index: faiss.Index | None = None
-        self.bm25_index: BM250kapi | None = None
+        self.bm25_index: BM25Okapi | None = None
 
     def build(self, chunks: list[Chunk]) -> None:
         if not chunks: 
@@ -29,7 +29,7 @@ class HybridIndex:
         self.faiss_index.add(embeddings)
 
         tokenized_corpus = [text.lower().split() for text in texts]
-        self.bm25_index = BM250kapi(tokenized_corpus)
+        self.bm25_index = BM25Okapi(tokenized_corpus)
 
     def save(self, index_dir: str | Path) -> None:
         if self.faiss_index is None or self.bm25_index is None:

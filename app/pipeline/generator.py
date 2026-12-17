@@ -1,0 +1,40 @@
+import os
+from groq import Groq
+from app.schemas.contracts import AnswerWithCitations, RetrievedPassage
+
+SYSTEM_PROMPT_V1 = """You are s strict, accurate RAG assistant.
+Answer the user's question using ONLY the provided context chunks.
+Rules:
+1. if the answer is in the context, clearly answer and list the exact chunks_id values you used in "cited_chunk_id" , and set "is_refusal" to false.
+2.If the context does not contain enough information to answer, refuse politely, leave "cited_chunk_ids" as an empReturn ONLY valid JSON matching this exact format:
+{"answer": "string", "cited_chunk_ids": ["chunk_id_1"], "is_refusal": false}"""
+
+class AnswerGenerator:
+    def __init__(self, model:str = "openai/gpt-oss-20b",
+               temperature: float = 0.0,
+               prompt_version : str = "v1",) -> None:
+        self.model = model
+        self.temperature = temperature
+        self.prompt_version = prompt_version
+        self.client = Groq(api_key=os.getenv("GROQ_API_KEY"))
+
+    def generate(self, query: str, passages: list[RetrievedPassage]) -> AnswerWithCitations:
+        if not passages:
+            return AnswerWithCitations(
+                answer="I do not have enough information in the knowledge base to answer this question.", cited_chunk_ids=[],is_refusal=True,
+            )
+        context_blocks = [f"[{p.chunk.chunk_id}]: {p.chunk.text}" for p in passages]
+        context_text = "\n\n".join(context_blocks)
+
+        user_prompt = f"Context:\n{context_text}\n\nQuestion: {query}"
+
+        response = self.client.chat.completions.create(
+            model=self.model,
+            temperature=self.temperature,
+            response_format={"type": "json_object"},
+            messages=[{"role": "system", "content": SYSTEM_PROMPT_V1},{"role": "user", "content": user_prompt},
+                      ],
+        )
+
+        raw_content = response.choices[0].message.content or "{}"
+        return AnswerWithCitations.model_validate_json(raw_content)

@@ -34,7 +34,7 @@ class DocumentIngestor:
     def _read_file(self, file_path: Path) -> str:
         ext = file_path.suffix.lower()
         if ext in {".md", ".txt"}:
-            return file_path.read_txt(encoding="utf-8")
+            return file_path.read_text(encoding="utf-8")
         if ext == "pdf":
             reader = PdfReader(str(file_path))
             pages = [page.extract_text() or "" for page in reader.pages]
