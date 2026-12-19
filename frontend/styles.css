@@ -1,0 +1,208 @@
+/* ==========================================================================
+   RAGBench AI — Editorial Grainy Glass Design System
+   Light Mode: Blue (#85ACE2) -> Peach (#F6CBB9) -> Solar Vermilion (#FF3B08)
+   Dark Mode:  Obsidian (#07080A) with atmospheric Blue / Peach / Ember glow
+   ========================================================================== */
+
+:root {
+  --spring-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Inter", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+  position: relative;
+  transition: color 0.35s ease, background-color 0.35s ease;
+}
+
+/* Slanted Modern AI Startup Wordmark Font */
+.brand-slant {
+  font-family: "Space Grotesk", "Segoe UI Variable Display", ui-sans-serif, sans-serif;
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  display: inline-block;
+  transform: skewX(-8deg);
+}
+
+/* Editorial Serif Display Font for Headlines */
+.hero-display {
+  font-family: "Instrument Serif", "Georgia", "Palatino Linotype", serif;
+  letter-spacing: -0.02em;
+  font-weight: 400;
+}
+
+.font-mono-tech {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* ---------- Light Mode ---------- */
+body.theme-light {
+  color: #1A1A1E;
+  background-color: #F4C2B0;
+}
+
+body.theme-light .editorial-canvas {
+  background:
+    radial-gradient(62% 85% at 6% 22%, #85ACE2 0%, rgba(133, 172, 226, 0.72) 38%, transparent 74%),
+    radial-gradient(65% 80% at 88% 12%, #FF3B08 0%, rgba(255, 76, 24, 0.88) 32%, rgba(255, 132, 92, 0.45) 60%, transparent 82%),
+    radial-gradient(75% 75% at 48% 92%, #F6CBB9 0%, rgba(246, 203, 185, 0.85) 45%, transparent 80%),
+    linear-gradient(125deg, #9BBCE8 0%, #F4C9BA 46%, #FF5824 100%);
+}
+
+body.theme-light .milky-glass {
+  background: linear-gradient(160deg, rgba(255, 252, 250, 0.85) 0%, rgba(255, 248, 245, 0.72) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.76);
+  box-shadow: 0 30px 70px -20px rgba(84, 38, 24, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+body.theme-light .milky-flank {
+  background: linear-gradient(160deg, rgba(255, 252, 250, 0.72) 0%, rgba(255, 246, 242, 0.54) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.60);
+  box-shadow: 0 24px 55px -18px rgba(84, 38, 24, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+body.theme-light .surface-chip {
+  background: rgba(255, 255, 255, 0.62);
+  color: #44403C;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+}
+
+body.theme-light .search-capsule {
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 10px 28px -8px rgba(90, 50, 38, 0.12), inset 0 2px 5px rgba(255, 255, 255, 0.95);
+}
+
+body.theme-light .muted-text {
+  color: #57534E;
+}
+
+body.theme-light .nav-pill-active {
+  background: #FFFFFF;
+  color: #1A1A1E;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+/* ---------- Dark Mode ---------- */
+body.theme-dark {
+  color: #F4F4F5;
+  background-color: #07080A;
+}
+
+body.theme-dark .editorial-canvas {
+  background:
+    radial-gradient(58% 75% at 10% 15%, rgba(133, 172, 226, 0.22) 0%, transparent 65%),
+    radial-gradient(60% 75% at 90% 12%, rgba(255, 77, 28, 0.22) 0%, transparent 65%),
+    radial-gradient(70% 70% at 50% 95%, rgba(246, 203, 185, 0.10) 0%, transparent 70%),
+    linear-gradient(180deg, #07080A 0%, #0C0D10 100%);
+}
+
+body.theme-dark .milky-glass {
+  background: linear-gradient(160deg, rgba(24, 24, 29, 0.84) 0%, rgba(14, 15, 19, 0.74) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow: 0 30px 70px -20px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+}
+
+body.theme-dark .milky-flank {
+  background: linear-gradient(160deg, rgba(24, 24, 29, 0.68) 0%, rgba(14, 15, 19, 0.56) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 24px 55px -18px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+body.theme-dark .surface-chip {
+  background: rgba(255, 255, 255, 0.07);
+  color: #E4E4E7;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+body.theme-dark .search-capsule {
+  background: rgba(9, 10, 13, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 10px 28px -8px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+body.theme-dark .muted-text {
+  color: #A1A1AA;
+}
+
+body.theme-dark .nav-pill-active {
+  background: rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+/* ---------- Shared Atmospheric & Glass Layers ---------- */
+.editorial-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  transition: background 0.4s ease;
+}
+
+.grain-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.18;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+
+.milky-glass,
+.milky-flank {
+  backdrop-filter: blur(38px) saturate(145%);
+  -webkit-backdrop-filter: blur(38px) saturate(145%);
+}
+
+.search-capsule {
+  transition: box-shadow 0.25s var(--spring-ease), transform 0.25s var(--spring-ease);
+}
+
+.search-capsule:focus-within {
+  transform: translateY(-1px);
+}
+
+.orb-submit {
+  background: linear-gradient(145deg, #27272A, #18181B);
+  color: #FFFFFF;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.18);
+  transition: transform 0.2s var(--spring-ease), opacity 0.2s ease;
+  cursor: pointer;
+}
+
+body.theme-dark .orb-submit {
+  background: linear-gradient(145deg, #FFFFFF, #D4D4D8);
+  color: #09090B;
+}
+
+.orb-submit:hover {
+  transform: scale(1.05);
+}
+
+.orb-submit:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.evidence-active {
+  border-color: #85ACE2 !important;
+  transform: translateY(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

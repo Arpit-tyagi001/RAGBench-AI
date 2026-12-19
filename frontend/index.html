@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RAGBench AI — Editorial Spatial Studio</title>
+  <link id="dynamic-favicon" rel="icon" type="image/svg+xml" href="/frontend/assets/favicon-light.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:ital,wght@0,600;1,700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/frontend/styles.css" />
+</head>
+<body class="antialiased theme-light">
+  <div class="editorial-canvas" aria-hidden="true"></div>
+  <div class="grain-layer" aria-hidden="true"></div>
+
+  <div class="relative z-10 min-h-screen flex flex-col justify-between px-5 py-5">
+    <!-- Floating Navigation Header -->
+    <header class="max-w-6xl w-full mx-auto flex flex-wrap items-center justify-between gap-4">
+      <div class="milky-flank rounded-full pl-2.5 pr-4 py-1.5 flex items-center gap-2.5">
+        <img id="nav-logo" src="/frontend/assets/logo-light.svg" alt="RAGBench AI Logo" class="w-7 h-7 rounded-lg shrink-0" />
+        <span class="brand-slant text-base tracking-tight">RAGBench <span class="font-normal opacity-80">AI</span></span>
+        <span id="health-dot" class="w-2 h-2 rounded-full bg-emerald-500 ml-1" title="API Status"></span>
+      </div>
+
+      <nav class="milky-flank rounded-full p-1 flex items-center gap-1 text-xs" aria-label="Primary sections">
+        <button type="button" data-tab="studio" class="nav-pill px-4 py-1.5 rounded-full nav-pill-active transition">Ask</button>
+        <button type="button" data-tab="evals" class="nav-pill px-4 py-1.5 rounded-full muted-text transition">Eval Diffs</button>
+        <button type="button" data-tab="agent" class="nav-pill px-4 py-1.5 rounded-full muted-text transition">MCP Agent</button>
+        <button type="button" data-tab="brand" class="nav-pill px-4 py-1.5 rounded-full muted-text transition">Brand &amp; Logos</button>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button type="button" id="theme-toggle" class="milky-flank rounded-full px-3.5 py-2 text-xs font-medium flex items-center gap-2 transition" title="Toggle Dark / Light Mode">
+          <span id="theme-icon">☾</span>
+          <span id="theme-label">Dark Mode</span>
+        </button>
+
+        <label class="milky-flank rounded-full px-4 py-2 text-xs font-medium cursor-pointer hover:opacity-90 transition">
+          <input id="file-input" type="file" accept=".txt,.md,.pdf" class="hidden" />
+          <span id="upload-label">+ Upload Doc</span>
+        </label>
+      </div>
+    </header>
+
+    <!-- TAB 1: STUDIO -->
+    <main id="view-studio" class="max-w-6xl w-full mx-auto my-auto py-8 space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <!-- Left Flanking Card: Retrieval Controls -->
+        <aside class="lg:col-span-3 milky-flank rounded-3xl p-5 space-y-4 order-2 lg:order-1">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold">Retrieval Config</span>
+            <span class="font-mono-tech muted-text">v1</span>
+          </div>
+
+          <div class="space-y-2.5 text-xs">
+            <div class="flex items-center justify-between">
+              <label for="topk-select" class="muted-text">Top-K Passages</label>
+              <select id="topk-select" class="surface-chip rounded-xl px-2.5 py-1 text-xs focus:outline-none">
+                <option value="3">3</option>
+                <option value="5" selected>5</option>
+                <option value="8">8</option>
+              </select>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="muted-text">Fusion</span>
+              <strong class="font-medium">RRF (k=60)</strong>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="muted-text">Upload Status</span>
+              <strong id="upload-status" class="font-medium truncate max-w-[130px]">Ready</strong>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-white/25 grid grid-cols-2 gap-2 text-xs">
+            <div class="surface-chip rounded-2xl p-2.5 text-center">
+              <div class="muted-text">Mode</div>
+              <div id="active-mode-badge" class="font-semibold text-xs mt-0.5 uppercase">Hybrid</div>
+            </div>
+            <div class="surface-chip rounded-2xl p-2.5 text-center">
+              <div class="muted-text">Passages</div>
+              <div id="source-count-badge" class="font-semibold text-xs mt-0.5">0</div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Centerpiece Milky Glass Stage -->
+        <section class="lg:col-span-6 milky-glass rounded-[32px] p-8 md:p-10 space-y-7 order-1 lg:order-2">
+          <div class="text-center space-y-2">
+            <div class="text-xs uppercase tracking-[0.16em] muted-text font-medium">Hybrid RAG · Citation Verified</div>
+            <h1 class="hero-display text-4xl md:text-5xl">
+              Ask your knowledge base
+            </h1>
+          </div>
+
+          <form id="ask-form" class="search-capsule rounded-full p-2 pl-5 flex items-center gap-3">
+            <input
+              id="question-input"
+              type="text"
+              maxlength="1000"
+              required
+              placeholder="Ask anything across your indexed documents..."
+              class="w-full bg-transparent text-sm focus:outline-none"
+            />
+            <button type="submit" id="ask-submit" aria-label="Run query" class="orb-submit w-10 h-10 rounded-full flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/></svg>
+            </button>
+          </form>
+
+          <div class="flex flex-wrap items-center justify-center gap-2 text-xs" role="group" aria-label="Retrieval mode">
+            <button type="button" data-mode="hybrid" class="mode-chip px-3.5 py-1.5 rounded-full nav-pill-active transition">Hybrid (RRF)</button>
+            <button type="button" data-mode="semantic" class="mode-chip px-3.5 py-1.5 rounded-full surface-chip transition">Semantic</button>
+            <button type="button" data-mode="bm25" class="mode-chip px-3.5 py-1.5 rounded-full surface-chip transition">BM25</button>
+          </div>
+        </section>
+
+        <!-- Right Flanking Card: Quick Benchmark Prompts -->
+        <aside class="lg:col-span-3 milky-flank rounded-3xl p-5 space-y-3 order-3">
+          <div class="text-xs font-semibold">Sample Prompts</div>
+          <div class="space-y-2 text-xs">
+            <button type="button" data-prompt="What are the library borrowing limits and late fees?" class="quick-prompt w-full text-left surface-chip rounded-2xl p-3 hover:opacity-90 transition">
+              "Library borrowing limits &amp; late fees?"
+            </button>
+            <button type="button" data-prompt="How do I configure CloudNote sync and backups?" class="quick-prompt w-full text-left surface-chip rounded-2xl p-3 hover:opacity-90 transition">
+              "CloudNote sync &amp; backups?"
+            </button>
+            <button type="button" data-prompt="What is the company drone policy?" class="quick-prompt w-full text-left surface-chip rounded-2xl p-3 hover:opacity-90 transition">
+              "Company drone policy?" <span class="muted-text">(Refusal)</span>
+            </button>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Grounded Answer + Evidence -->
+      <section id="result-area" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <article class="lg:col-span-7 milky-glass rounded-3xl p-6 space-y-4">
+          <div class="flex items-center justify-between text-xs muted-text">
+            <span class="font-semibold uppercase tracking-wider">Synthesized Answer</span>
+            <span id="answer-meta" class="font-mono-tech"></span>
+          </div>
+          <div id="answer-text" class="text-sm leading-7 whitespace-pre-wrap"></div>
+        </article>
+
+        <aside class="lg:col-span-5 space-y-3">
+          <div class="text-xs uppercase tracking-wider muted-text px-1 font-semibold">Retrieved Evidence</div>
+          <div id="sources-list" class="space-y-3"></div>
+        </aside>
+      </section>
+    </main>
+
+    <!-- TAB 2: EVAL DIFFS -->
+    <section id="view-evals" class="hidden max-w-5xl w-full mx-auto my-auto milky-glass rounded-[32px] p-8 space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="hero-display text-3xl">Run Comparison · Harness Workbench</h2>
+          <p class="text-xs muted-text mt-1">Golden dataset evaluation with Retrieval metrics, RAGAS, and Pairwise LLM-as-a-Judge (Phases 2–4 roadmap preview)</p>
+        </div>
+        <span class="surface-chip px-3.5 py-1.5 rounded-full text-xs font-semibold">Harness Preview</span>
+      </div>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-xs">
+        <div class="surface-chip rounded-2xl p-4"><div class="muted-text">Recall@5</div><div class="text-2xl font-semibold mt-1">—</div></div>
+        <div class="surface-chip rounded-2xl p-4"><div class="muted-text">MRR</div><div class="text-2xl font-semibold mt-1">—</div></div>
+        <div class="surface-chip rounded-2xl p-4"><div class="muted-text">RAGAS Faithfulness</div><div class="text-2xl font-semibold mt-1">—</div></div>
+        <div class="surface-chip rounded-2xl p-4"><div class="muted-text">Safety &amp; Refusal</div><div class="text-2xl font-semibold mt-1">—</div></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: MCP AGENT -->
+    <section id="view-agent" class="hidden max-w-4xl w-full mx-auto my-auto milky-glass rounded-[32px] p-8 space-y-5 text-xs">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="hero-display text-3xl">MCP Optimization Assistant</h2>
+          <p class="muted-text mt-1">Tools: search_knowledge_base · compare_retrieval · run_rag_evaluation (Phase 7)</p>
+        </div>
+        <span class="surface-chip px-3 py-1 rounded-full font-semibold">HITL Enforced</span>
+      </div>
+      <div class="surface-chip rounded-2xl p-4 leading-relaxed">
+        Once Phases 2–4 are complete, the controlled MCP agent will inspect failing harness traces and propose single-variable config upgrades for your approval.
+      </div>
+    </section>
+
+    <!-- TAB 4: BRAND & LOGOS -->
+    <section id="view-brand" class="hidden max-w-5xl w-full mx-auto my-auto milky-glass rounded-[32px] p-8 space-y-6">
+      <div>
+        <h2 class="hero-display text-3xl">Brand Identity · Logos &amp; Favicons</h2>
+        <p class="text-xs muted-text mt-1">3 slanted retrieval planes (Chunk &rarr; Fuse &rarr; Ground) paired with slanted Space Grotesk wordmark, Instrument Serif headlines, and Inter body text</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div class="rounded-3xl p-6 bg-[#FAFAF9] text-[#18181B] border border-zinc-200 space-y-4">
+          <div class="text-xs font-medium text-zinc-500 uppercase tracking-wider">Light Mode Logo</div>
+          <div class="flex items-center gap-3 py-2">
+            <img src="/frontend/assets/logo-light.svg" alt="Light Mode Logo" class="w-11 h-11 rounded-xl" />
+            <div>
+              <div class="brand-slant text-xl">RAGBench <span class="font-normal text-zinc-500">AI</span></div>
+              <div class="text-xs text-zinc-500">frontend/assets/logo-light.svg</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-3xl p-6 bg-[#09090B] text-[#FAFAFA] border border-zinc-800 space-y-4">
+          <div class="text-xs font-medium text-zinc-400 uppercase tracking-wider">Dark Mode Logo</div>
+          <div class="flex items-center gap-3 py-2">
+            <img src="/frontend/assets/logo-dark.svg" alt="Dark Mode Logo" class="w-11 h-11 rounded-xl" />
+            <div>
+              <div class="brand-slant text-xl">RAGBench <span class="font-normal text-zinc-400">AI</span></div>
+              <div class="text-xs text-zinc-400">frontend/assets/logo-dark.svg</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="surface-chip rounded-3xl p-6 space-y-4">
+          <div class="text-xs font-medium muted-text uppercase tracking-wider">Favicons (Light &amp; Dark)</div>
+          <div class="flex items-center gap-5 py-2">
+            <div class="flex flex-col items-center gap-1.5">
+              <img src="/frontend/assets/favicon-light.svg" alt="Light Favicon" class="w-8 h-8 rounded-lg shadow-sm" />
+              <span class="text-xs font-mono-tech muted-text">Light</span>
+            </div>
+            <div class="flex flex-col items-center gap-1.5">
+              <img src="/frontend/assets/favicon-dark.svg" alt="Dark Favicon" class="w-8 h-8 rounded-lg shadow-sm" />
+              <span class="text-xs font-mono-tech muted-text">Dark</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="max-w-6xl w-full mx-auto text-center text-xs opacity-75">
+      <span class="brand-slant">RAGBench AI</span> · Repeatable Harness + Hybrid Retrieval + Evaluation Studio
+    </footer>
+  </div>
+
+  <script src="/frontend/app.js"></script>
+</body>
+</html>
