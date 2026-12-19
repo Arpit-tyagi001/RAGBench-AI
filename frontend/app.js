@@ -1,8 +1,9 @@
 (() => {
   let activeMode = "hybrid";
   let isDark = localStorage.getItem("ragbench-theme") === "dark";
+  const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // ---------- 1. Theme & Dynamic Logo / Favicon Switcher ----------
+  // ---------- 1. Theme & Dynamic 3D Logo / Favicon Switcher ----------
   const themeToggle = document.getElementById("theme-toggle");
   const themeIcon = document.getElementById("theme-icon");
   const themeLabel = document.getElementById("theme-label");
@@ -23,7 +24,32 @@
   themeToggle.addEventListener("click", () => applyTheme(!isDark));
   applyTheme(isDark);
 
-  // ---------- 2. Health Check ----------
+  // ---------- 2. 3D Mouse-Tracked Perspective Tilt & Specular Sheen ----------
+  function init3DTilt() {
+    if (prefersReducedMotion) return;
+    document.querySelectorAll(".tilt-card").forEach((card) => {
+      let frameId = null;
+      card.addEventListener("mousemove", (e) => {
+        if (frameId) cancelAnimationFrame(frameId);
+        frameId = requestAnimationFrame(() => {
+          const rect = card.getBoundingClientRect();
+          const px = (e.clientX - rect.left) / rect.width;
+          const py = (e.clientY - rect.top) / rect.height;
+          const rx = (0.5 - py) * 4.5;
+          const ry = (px - 0.5) * 5.5;
+          card.style.setProperty("--mx", `${(px * 100).toFixed(1)}%`);
+          card.style.setProperty("--my", `${(py * 100).toFixed(1)}%`);
+          card.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateZ(6px)`;
+        });
+      });
+      card.addEventListener("mouseleave", () => {
+        if (frameId) cancelAnimationFrame(frameId);
+        card.style.transform = "rotateX(0deg) rotateY(0deg) translateZ(0px)";
+      });
+    });
+  }
+
+  // ---------- 3. Health Check ----------
   async function checkHealth() {
     const dot = document.getElementById("health-dot");
     try {
@@ -35,7 +61,7 @@
     }
   }
 
-  // ---------- 3. Tab Navigation ----------
+  // ---------- 4. Tab Navigation ----------
   document.querySelectorAll(".nav-pill").forEach((btn) => {
     btn.addEventListener("click", () => {
       const target = btn.dataset.tab;
@@ -50,7 +76,7 @@
     });
   });
 
-  // ---------- 4. Retrieval Mode Selection ----------
+  // ---------- 5. Retrieval Mode Selection ----------
   document.querySelectorAll(".mode-chip").forEach((btn) => {
     btn.addEventListener("click", () => {
       activeMode = btn.dataset.mode;
@@ -63,7 +89,7 @@
     });
   });
 
-  // ---------- 5. Document Upload (/documents/upload) ----------
+  // ---------- 6. Document Upload (/documents/upload) ----------
   const fileInput = document.getElementById("file-input");
   const uploadLabel = document.getElementById("upload-label");
   const uploadStatus = document.getElementById("upload-status");
@@ -91,7 +117,7 @@
     }
   });
 
-  // ---------- 6. Ask Question (/chat/ask) ----------
+  // ---------- 7. Ask Question (/chat/ask) ----------
   const askForm = document.getElementById("ask-form");
   const questionInput = document.getElementById("question-input");
   const askSubmit = document.getElementById("ask-submit");
@@ -127,6 +153,7 @@
     const topK = Number(document.getElementById("topk-select").value);
     const t0 = performance.now();
     askSubmit.disabled = true;
+    askSubmit.classList.add("is-loading");
 
     try {
       const res = await fetch("/chat/ask", {
@@ -147,7 +174,7 @@
       sourcesList.innerHTML = sources
         .map(
           (s, idx) => `
-          <div class="source-card milky-flank rounded-3xl p-4 space-y-1.5 text-xs transition-all">
+          <div class="source-card milky-flank rounded-3xl p-4 space-y-1.5 text-xs transition-all enter-up" style="animation-delay:${idx * 60}ms">
             <div class="flex items-center justify-between font-semibold">
               <span>[${idx + 1}] ${escapeHtml(s.source)} · p.${s.page}</span>
               <span class="font-mono-tech muted-text">${Number(s.score).toFixed(4)}</span>
@@ -163,6 +190,7 @@
       sourcesList.innerHTML = "";
     } finally {
       askSubmit.disabled = false;
+      askSubmit.classList.remove("is-loading");
     }
   }
 
@@ -178,5 +206,6 @@
     });
   });
 
+  init3DTilt();
   checkHealth();
 })();
