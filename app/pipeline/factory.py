@@ -3,6 +3,7 @@ from app.pipeline.chunker import TextChunker
 from app.pipeline.generator import AnswerGenerator
 from app.pipeline.indexer import HybridIndex
 from app.pipeline.ingestor import DocumentIngestor
+from app.pipeline.reranker import CrossEncoderReranker
 from app.pipeline.retriever import HybridRetriever
 from app.schemas.contracts import AnswerWithCitations, RetrievedPassage
 from app.schemas.manifest import PipelineConfig
@@ -15,12 +16,22 @@ class RAGPipeline:
         self.chunker = TextChunker(
             chunk_size=config.chunk_size,
             chunk_overlap=config.chunk_overlap,
+            strategy=config.chunking_strategy,
+            parent_chunk_size=config.parent_chunk_size,
         )
         self.index = HybridIndex(embedding_model_name=config.embedding_model)
+        self.reranker = (
+            CrossEncoderReranker(model_name=config.reranker_model)
+            if config.use_reranker
+            else None
+        )
         self.retriever = HybridRetriever(
             index=self.index,
             retriever_type=config.retriever_type,
             top_k=config.top_k,
+            reranker=self.reranker,
+            rerank_candidates=config.rerank_candidates,
+            expand_parents=(config.chunking_strategy == "parent_child"),
         )
         self.generator = AnswerGenerator(
             model=config.llm_model,

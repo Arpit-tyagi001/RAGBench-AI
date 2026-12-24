@@ -2,7 +2,8 @@ from typing import Literal
 import faiss
 import numpy as np
 from app.pipeline.indexer import HybridIndex
-from app.schemas.contracts import RetrievedPassage
+from app.pipeline.reranker import CrossEncoderReranker
+from app.schemas.contracts import Chunk, RetrievedPassage
 
 
 class HybridRetriever:
@@ -11,10 +12,16 @@ class HybridRetriever:
         index: HybridIndex,
         retriever_type: Literal["dense", "bm25", "hybrid"] = "hybrid",
         top_k: int = 5,
+        reranker: CrossEncoderReranker | None = None,
+        rerank_candidates: int = 15,
+        expand_parents: bool = False,
     ) -> None:
         self.index = index
         self.retriever_type = retriever_type
         self.top_k = top_k
+        self.reranker = reranker
+        self.rerank_candidates = rerank_candidates
+        self.expand_parents = expand_parents
 
     def retrieve(self, query: str) -> list[RetrievedPassage]:
         if self.index.faiss_index is None or self.index.bm25_index is None:
@@ -24,7 +31,8 @@ class HybridRetriever:
         if total_chunks == 0:
             return []
 
-        k = min(self.top_k, total_chunks)
+        target_k = max(self.top_k, self.rerank_candidates) if self.reranker else self.top_k
+        k = min(target_k, total_chunks)
 
         if self.retriever_type == "dense":
             hits = self._dense_search(query, k)
@@ -45,7 +53,45 @@ class HybridRetriever:
                     retriever_type=self.retriever_type,
                 )
             )
+
+        if self.reranker is not None:
+            passages = self.reranker.rerank(query, passages, top_k=self.top_k)
+
+        if self.expand_parents:
+            passages = self._expand_to_parents(passages)
+
         return passages
+
+    def _expand_to_parents(self, passages: list[RetrievedPassage]) -> list[RetrievedPassage]:
+        expanded: list[RetrievedPassage] = []
+        seen_parents: set[str] = set()
+
+        for p in passages:
+            parent_id = p.chunk.metadata.get("parent_id")
+            parent_text = p.chunk.metadata.get("parent_text")
+
+            if parent_id and parent_text:
+                if parent_id in seen_parents:
+                    continue
+                seen_parents.add(parent_id)
+                chunk = Chunk(
+                    chunk_id=parent_id,
+                    doc_id=p.chunk.doc_id,
+                    text=parent_text,
+                    metadata=p.chunk.metadata,
+                )
+            else:
+                chunk = p.chunk
+
+            expanded.append(
+                RetrievedPassage(
+                    chunk=chunk,
+                    score=p.score,
+                    rank=len(expanded) + 1,
+                    retriever_type=p.retriever_type,
+                )
+            )
+        return expanded
 
     def _dense_search(self, query: str, k: int) -> list[tuple[int, float]]:
         k = min(k, len(self.index.chunks))
