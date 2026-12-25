@@ -3,8 +3,11 @@ import faiss
 import numpy as np
 from app.pipeline.indexer import HybridIndex
 from app.pipeline.reranker import CrossEncoderReranker
+from app.pipeline.tokenizer import tokenize_bm25
 from app.schemas.contracts import Chunk, RetrievedPassage
+import re
 
+_TOKEN_RE = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 
 class HybridRetriever:
     def __init__(
@@ -102,7 +105,7 @@ class HybridRetriever:
 
     def _bm25_search(self, query: str, k: int) -> list[tuple[int, float]]:
         k = min(k, len(self.index.chunks))
-        tokens = query.lower().split()
+        tokens = tokenize_bm25(query)
         scores = self.index.bm25_index.get_scores(tokens)
         top_indices = np.argsort(scores)[::-1][:k]
         return [(int(idx), float(scores[idx])) for idx in top_indices]
@@ -124,3 +127,5 @@ class HybridRetriever:
 
         sorted_hits = sorted(fused_scores.items(), key=lambda item: item[1], reverse=True)
         return sorted_hits[:k]
+    def tokenize_bm25(text: str) -> list[str]:
+        return _TOKEN_RE.findall(text.lower())

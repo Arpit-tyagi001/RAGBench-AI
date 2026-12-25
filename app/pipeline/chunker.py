@@ -127,12 +127,31 @@ class TextChunker:
     def _merge_with_overlap(self, pieces: list[str], max_tokens: int, overlap: int) -> list[str]:
         chunks: list[str] = []
         current_tokens: list[int] = []
+        sep_tokens = self.tokenizer.encode(" ")
 
         for piece in pieces:
             piece_tokens = self.tokenizer.encode(piece)
-            if current_tokens and len(current_tokens) + len(piece_tokens) > max_tokens:
+
+            # Slice oversized single pieces that lack natural separators
+            if len(piece_tokens) > max_tokens:
+                if current_tokens:
+                    chunks.append(self.tokenizer.decode(current_tokens).strip())
+                    current_tokens = []
+                step = max(1, max_tokens - overlap)
+                for start in range(0, len(piece_tokens), step):
+                    window = piece_tokens[start : start + max_tokens]
+                    chunks.append(self.tokenizer.decode(window).strip())
+                    if start + max_tokens >= len(piece_tokens):
+                        break
+                continue
+
+            join_len = len(sep_tokens) if current_tokens else 0
+            if current_tokens and len(current_tokens) + join_len + len(piece_tokens) > max_tokens:
                 chunks.append(self.tokenizer.decode(current_tokens).strip())
                 current_tokens = current_tokens[-overlap:] if overlap > 0 else []
+
+            if current_tokens:
+                current_tokens.extend(sep_tokens)
             current_tokens.extend(piece_tokens)
 
         if current_tokens:

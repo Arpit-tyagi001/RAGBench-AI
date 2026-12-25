@@ -4,10 +4,13 @@ python-multipart
 pydantic-settings
 python-dotenv
 pymupdf
+pypdf
+tiktoken
 sentence-transformers
 faiss-cpu
 rank-bm25
 openai
+groq
 numpy
 pytest
 httpx

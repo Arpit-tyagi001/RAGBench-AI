@@ -4,6 +4,7 @@ import faiss
 import numpy as np
 from rank_bm25 import BM25Okapi
 from sentence_transformers import SentenceTransformer
+from app.pipeline.tokenizer import tokenize_bm25
 from app.schemas.contracts import Chunk
 
 class HybridIndex:
@@ -28,7 +29,7 @@ class HybridIndex:
         self.faiss_index = faiss.IndexFlatIP(dim)
         self.faiss_index.add(embeddings)
 
-        tokenized_corpus = [text.lower().split() for text in texts]
+        tokenized_corpus = [tokenize_bm25(text) for text in texts]
         self.bm25_index = BM25Okapi(tokenized_corpus)
 
     def save(self, index_dir: str | Path) -> None:
