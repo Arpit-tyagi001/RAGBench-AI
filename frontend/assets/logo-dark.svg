@@ -1,28 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
   <defs>
-    <linearGradient id="bgD" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FFFFFF"/>
-      <stop offset="100%" stop-color="#E7E6F4"/>
+    <linearGradient id="bgDark" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0E0C17"/>
+      <stop offset="100%" stop-color="#050508"/>
     </linearGradient>
-    <linearGradient id="topPlaneD" x1="8" y1="8" x2="32" y2="18" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#5B94E5"/>
-      <stop offset="100%" stop-color="#2563EB"/>
-    </linearGradient>
-    <linearGradient id="midPlaneD" x1="8" y1="15" x2="32" y2="25" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#3F3F46"/>
-      <stop offset="100%" stop-color="#18181B"/>
-    </linearGradient>
-    <linearGradient id="botPlaneD" x1="8" y1="22" x2="32" y2="32" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FF6D3B"/>
-      <stop offset="100%" stop-color="#E12D00"/>
+    <linearGradient id="ringPurple" x1="20" y1="20" x2="100" y2="100" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E9D5FF"/>
+      <stop offset="48%" stop-color="#A855F7"/>
+      <stop offset="100%" stop-color="#6D28D9"/>
     </linearGradient>
   </defs>
-  <rect width="40" height="40" rx="11" fill="url(#bgD)"/>
-  <rect x="0.75" y="0.75" width="38.5" height="38.5" rx="10.25" stroke="#18181B" stroke-opacity="0.1" stroke-width="1.5"/>
-  <!-- 3D Isometric Stacked Retrieval Planes -->
-  <path d="M20 23L31 28L20 33L9 28L20 23Z" fill="url(#botPlaneD)"/>
-  <path d="M20 16.5L31 21.5L20 26.5L9 21.5L20 16.5Z" fill="url(#midPlaneD)" fill-opacity="0.92"/>
-  <path d="M20 9.5L31 14.5L20 19.5L9 14.5L20 9.5Z" fill="url(#topPlaneD)"/>
-  <path d="M20 9.5L31 14.5L20 19.5L9 14.5L20 9.5Z" stroke="white" stroke-opacity="0.65" stroke-width="0.75"/>
-  <circle cx="20" cy="14.5" r="2" fill="#FFFFFF"/>
+  <rect width="120" height="120" rx="30" fill="url(#bgDark)"/>
+  <rect x="1.5" y="1.5" width="117" height="117" rx="28.5" stroke="#A855F7" stroke-opacity="0.28" stroke-width="2"/>
+  <circle cx="60" cy="60" r="32" stroke="url(#ringPurple)" stroke-width="7.5" stroke-dasharray="6.5 6.5" stroke-linecap="round"/>
+  <circle cx="60" cy="60" r="19" stroke="#C084FC" stroke-opacity="0.45" stroke-width="1.8"/>
+  <circle cx="60" cy="60" r="9.5" fill="url(#ringPurple)"/>
+  <circle cx="83" cy="37" r="5" fill="#5EEAD4"/>
 </svg>

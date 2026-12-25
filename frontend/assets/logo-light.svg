@@ -1,29 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
   <defs>
-    <linearGradient id="bgL" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#1E2028"/>
-      <stop offset="100%" stop-color="#0D0E12"/>
+    <linearGradient id="bgLight" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F3F0FA"/>
     </linearGradient>
-    <linearGradient id="topPlaneL" x1="8" y1="8" x2="32" y2="18" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#9AC1F4"/>
-      <stop offset="100%" stop-color="#699CE2"/>
-    </linearGradient>
-    <linearGradient id="midPlaneL" x1="8" y1="15" x2="32" y2="25" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FFE6DB"/>
-      <stop offset="100%" stop-color="#F5B69E"/>
-    </linearGradient>
-    <linearGradient id="botPlaneL" x1="8" y1="22" x2="32" y2="32" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FF6D3B"/>
-      <stop offset="100%" stop-color="#FF3B08"/>
+    <linearGradient id="ringPurpleL" x1="20" y1="20" x2="100" y2="100" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9333EA"/>
+      <stop offset="60%" stop-color="#7C3AED"/>
+      <stop offset="100%" stop-color="#4C1D95"/>
     </linearGradient>
   </defs>
-  <rect width="40" height="40" rx="11" fill="url(#bgL)"/>
-  <rect x="0.75" y="0.75" width="38.5" height="38.5" rx="10.25" stroke="white" stroke-opacity="0.16" stroke-width="1.5"/>
-  <!-- 3D Isometric Stacked Retrieval Planes -->
-  <path d="M20 23L31 28L20 33L9 28L20 23Z" fill="url(#botPlaneL)"/>
-  <path d="M20 16.5L31 21.5L20 26.5L9 21.5L20 16.5Z" fill="url(#midPlaneL)" fill-opacity="0.95"/>
-  <path d="M20 9.5L31 14.5L20 19.5L9 14.5L20 9.5Z" fill="url(#topPlaneL)"/>
-  <!-- Specular Edge Highlight + Core Spark -->
-  <path d="M20 9.5L31 14.5L20 19.5L9 14.5L20 9.5Z" stroke="white" stroke-opacity="0.6" stroke-width="0.75"/>
-  <circle cx="20" cy="14.5" r="2" fill="#FFFFFF"/>
+  <rect width="120" height="120" rx="30" fill="url(#bgLight)"/>
+  <rect x="1.5" y="1.5" width="117" height="117" rx="28.5" stroke="#7C3AED" stroke-opacity="0.18" stroke-width="2"/>
+  <circle cx="60" cy="60" r="32" stroke="url(#ringPurpleL)" stroke-width="7.5" stroke-dasharray="6.5 6.5" stroke-linecap="round"/>
+  <circle cx="60" cy="60" r="19" stroke="#7C3AED" stroke-opacity="0.30" stroke-width="1.8"/>
+  <circle cx="60" cy="60" r="9.5" fill="url(#ringPurpleL)"/>
+  <circle cx="83" cy="37" r="5" fill="#2DD4BF"/>
 </svg>
