@@ -1,53 +1,139 @@
 (() => {
   let activeMode = "hybrid";
-  let isDark = localStorage.getItem("ragbench-theme") === "dark";
+  let boost = 0;
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // ---------- 1. Theme & Dynamic 3D Logo / Favicon Switcher ----------
-  const themeToggle = document.getElementById("theme-toggle");
-  const themeIcon = document.getElementById("theme-icon");
-  const themeLabel = document.getElementById("theme-label");
-  const navLogo = document.getElementById("nav-logo");
-  const dynamicFavicon = document.getElementById("dynamic-favicon");
+  // ---------- 1. Interactive 3D Purple Particle Ring ----------
+  const canvas = document.getElementById("hd-ring");
+  if (canvas) {
+    const ctx = canvas.getContext("2d");
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+    let targetX = 0;
+    let targetY = 0;
+    let curX = 0;
+    let curY = 0;
+    let time = 0;
 
-  function applyTheme(dark) {
-    isDark = dark;
-    document.body.classList.toggle("theme-dark", isDark);
-    document.body.classList.toggle("theme-light", !isDark);
-    themeIcon.textContent = isDark ? "☀" : "☾";
-    themeLabel.textContent = isDark ? "Light Mode" : "Dark Mode";
-    navLogo.src = isDark ? "/frontend/assets/logo-dark.svg" : "/frontend/assets/logo-light.svg";
-    dynamicFavicon.href = isDark ? "/frontend/assets/favicon-dark.svg" : "/frontend/assets/favicon-light.svg";
-    localStorage.setItem("ragbench-theme", isDark ? "dark" : "light");
+    function makeDotSprite(r, g, b) {
+      const s = 32;
+      const c = document.createElement("canvas");
+      c.width = s;
+      c.height = s;
+      const x = c.getContext("2d");
+      const grad = x.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+      grad.addColorStop(0, "rgba(255,255,255,0.95)");
+      grad.addColorStop(0.28, `rgba(${r},${g},${b},0.92)`);
+      grad.addColorStop(0.65, `rgba(${r},${g},${b},0.25)`);
+      grad.addColorStop(1, `rgba(${r},${g},${b},0)`);
+      x.fillStyle = grad;
+      x.fillRect(0, 0, s, s);
+      return c;
+    }
+
+    const sprPurpleDeep = makeDotSprite(139, 92, 246);
+    const sprPurpleBright = makeDotSprite(192, 132, 252);
+    const sprHintMint = makeDotSprite(94, 234, 212);
+
+    const RINGS = 44;
+    const SEGS = 80;
+    const pts = [];
+    for (let i = 0; i < RINGS; i++) {
+      const u = (i / RINGS) * Math.PI * 2;
+      for (let j = 0; j < SEGS; j++) {
+        const v = (j / SEGS) * Math.PI * 2;
+        pts.push({ cosU: Math.cos(u), sinU: Math.sin(u), cosV: Math.cos(v), sinV: Math.sin(v), u, v });
+      }
+    }
+
+    function resize() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = rect.width;
+      height = rect.height;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    if (!prefersReducedMotion) {
+      canvas.addEventListener("mousemove", (e) => {
+        const r = canvas.getBoundingClientRect();
+        targetY = ((e.clientX - r.left) / r.width - 0.5) * 0.6;
+        targetX = -((e.clientY - r.top) / r.height - 0.5) * 0.5;
+      });
+      canvas.addEventListener("mouseleave", () => {
+        targetX = 0;
+        targetY = 0;
+      });
+    }
+
+    function drawRing() {
+      if (!prefersReducedMotion) {
+        time += 0.012 + boost * 0.022;
+        boost *= 0.94;
+        curX += (targetX - curX) * 0.06;
+        curY += (targetY - curY) * 0.06;
+      }
+
+      ctx.globalCompositeOperation = "source-over";
+      ctx.clearRect(0, 0, width, height);
+
+      const cx = width * 0.5;
+      const cy = height * 0.5;
+      const scale = Math.min(width, height) * 0.34;
+      const cosX = Math.cos(0.36 + curX);
+      const sinX = Math.sin(0.36 + curX);
+      const cosY = Math.cos(time * 0.16 + curY);
+      const sinY = Math.sin(time * 0.16 + curY);
+
+      ctx.globalCompositeOperation = "lighter";
+
+      for (let i = 0; i < pts.length; i++) {
+        const p = pts[i];
+        const wave = Math.sin(p.v * 4 + p.u * 2 + time) * 0.07 + Math.cos(p.u * 3 - time * 0.8) * 0.045;
+        const R = 0.96;
+        const r = 0.38 + wave + boost * 0.04;
+
+        const px = (R + r * p.cosU) * p.cosV;
+        const py = (R + r * p.cosU) * p.sinV;
+        const pz = r * p.sinU;
+
+        const x1 = px * cosY - pz * sinY;
+        const z1 = px * sinY + pz * cosY;
+        const y2 = py * cosX - z1 * sinX;
+        const z2 = py * sinX + z1 * cosX;
+
+        if (z2 < -0.65) continue;
+
+        const depth = 3.6 / (3.6 - z2);
+        const sx = cx + x1 * scale * depth;
+        const sy = cy + y2 * scale * depth;
+        const size = (4.0 + wave * 12) * depth;
+
+        ctx.globalAlpha = Math.max(0.10, Math.min(0.84, (z2 + 1.1) / 2.1));
+        const t = (y2 + 1.3) / 2.6;
+        const sprite = t < 0.07 ? sprHintMint : t < 0.44 ? sprPurpleBright : sprPurpleDeep;
+        ctx.drawImage(sprite, sx - size / 2, sy - size / 2, size, size);
+      }
+
+      if (!prefersReducedMotion) {
+        requestAnimationFrame(drawRing);
+      }
+    }
+    drawRing();
   }
 
-  themeToggle.addEventListener("click", () => applyTheme(!isDark));
-  applyTheme(isDark);
-
-  // ---------- 2. 3D Mouse-Tracked Perspective Tilt & Specular Sheen ----------
-  function init3DTilt() {
-    if (prefersReducedMotion) return;
-    document.querySelectorAll(".tilt-card").forEach((card) => {
-      let frameId = null;
-      card.addEventListener("mousemove", (e) => {
-        if (frameId) cancelAnimationFrame(frameId);
-        frameId = requestAnimationFrame(() => {
-          const rect = card.getBoundingClientRect();
-          const px = (e.clientX - rect.left) / rect.width;
-          const py = (e.clientY - rect.top) / rect.height;
-          const rx = (0.5 - py) * 4.5;
-          const ry = (px - 0.5) * 5.5;
-          card.style.setProperty("--mx", `${(px * 100).toFixed(1)}%`);
-          card.style.setProperty("--my", `${(py * 100).toFixed(1)}%`);
-          card.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateZ(6px)`;
-        });
-      });
-      card.addEventListener("mouseleave", () => {
-        if (frameId) cancelAnimationFrame(frameId);
-        card.style.transform = "rotateX(0deg) rotateY(0deg) translateZ(0px)";
-      });
+  // ---------- 2. Smooth Scroll Navigation ----------
+  document.querySelectorAll(".nav-scroll").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const el = document.getElementById(btn.dataset.scroll);
+      if (el) el.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth" });
     });
-  }
+  });
 
   // ---------- 3. Health Check ----------
   async function checkHealth() {
@@ -55,41 +141,28 @@
     try {
       const res = await fetch("/health");
       if (!res.ok) throw new Error();
-      dot.className = "w-2 h-2 rounded-full bg-emerald-500 ml-1";
+      dot.className = "w-1.5 h-1.5 rounded-full bg-emerald-400 ml-0.5";
     } catch {
-      dot.className = "w-2 h-2 rounded-full bg-rose-500 ml-1";
+      dot.className = "w-1.5 h-1.5 rounded-full bg-rose-400 ml-0.5";
     }
   }
 
-  // ---------- 4. Tab Navigation ----------
-  document.querySelectorAll(".nav-pill").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const target = btn.dataset.tab;
-      ["studio", "evals", "agent", "brand"].forEach((t) => {
-        document.getElementById("view-" + t).classList.toggle("hidden", t !== target);
-      });
-      document.querySelectorAll(".nav-pill").forEach((b) => {
-        b.className = b.dataset.tab === target
-          ? "nav-pill px-4 py-1.5 rounded-full nav-pill-active transition"
-          : "nav-pill px-4 py-1.5 rounded-full muted-text transition";
-      });
-    });
-  });
-
-  // ---------- 5. Retrieval Mode Selection ----------
-  document.querySelectorAll(".mode-chip").forEach((btn) => {
+  // ---------- 4. Retrieval Mode Selection ----------
+  const metaBadge = document.getElementById("hd-meta");
+  document.querySelectorAll(".m-pill").forEach((btn) => {
     btn.addEventListener("click", () => {
       activeMode = btn.dataset.mode;
-      document.getElementById("active-mode-badge").textContent = activeMode;
-      document.querySelectorAll(".mode-chip").forEach((b) => {
+      document.querySelectorAll(".m-pill").forEach((b) => {
         b.className = b.dataset.mode === activeMode
-          ? "mode-chip px-3.5 py-1.5 rounded-full nav-pill-active transition"
-          : "mode-chip px-3.5 py-1.5 rounded-full surface-chip transition";
+          ? "m-pill text-white font-medium transition"
+          : "m-pill hover:text-white transition";
       });
+      metaBadge.textContent = `${activeMode} · ready`;
+      boost = 0.8;
     });
   });
 
-  // ---------- 6. Document Upload (/documents/upload) ----------
+  // ---------- 5. Document Upload (/documents/upload) ----------
   const fileInput = document.getElementById("file-input");
   const uploadLabel = document.getElementById("upload-label");
   const uploadStatus = document.getElementById("upload-status");
@@ -99,7 +172,7 @@
     if (!file) return;
 
     uploadLabel.textContent = "Indexing...";
-    uploadStatus.textContent = `Indexing ${file.name}`;
+    uploadStatus.textContent = `Indexing ${file.name}...`;
     const formData = new FormData();
     formData.append("file", file);
 
@@ -107,25 +180,24 @@
       const res = await fetch("/documents/upload", { method: "POST", body: formData });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Upload failed");
-      uploadLabel.textContent = "+ Upload Doc";
-      uploadStatus.textContent = `${data.filename} (${data.chunks_created}c)`;
+      uploadLabel.textContent = "Upload";
+      uploadStatus.textContent = `Indexed ${data.filename} (${data.chunks_created} chunks)`;
+      boost = 1.0;
     } catch (err) {
-      uploadLabel.textContent = "+ Upload Doc";
+      uploadLabel.textContent = "Upload";
       uploadStatus.textContent = `Error: ${err.message}`;
     } finally {
       fileInput.value = "";
     }
   });
 
-  // ---------- 7. Ask Question (/chat/ask) ----------
+  // ---------- 6. Ask Question (/chat/ask) ----------
   const askForm = document.getElementById("ask-form");
   const questionInput = document.getElementById("question-input");
   const askSubmit = document.getElementById("ask-submit");
   const resultArea = document.getElementById("result-area");
   const answerText = document.getElementById("answer-text");
-  const answerMeta = document.getElementById("answer-meta");
   const sourcesList = document.getElementById("sources-list");
-  const sourceCountBadge = document.getElementById("source-count-badge");
 
   function escapeHtml(str) {
     return String(str)
@@ -136,7 +208,7 @@
 
   function renderCitations(text) {
     return escapeHtml(text).replace(/\[(\d+)\]/g, (_, n) => {
-      return `<button type="button" onclick="window.__highlightSource(${n})" class="px-2 py-0.5 mx-0.5 rounded-full surface-chip text-xs font-semibold hover:opacity-80 transition">[${n}]</button>`;
+      return `<button type="button" onclick="window.__highlightSource(${n})" class="px-1.5 py-0.5 mx-0.5 rounded-full bg-purple-500/20 text-purple-200 text-xs hover:bg-purple-500/35 transition">[${n}]</button>`;
     });
   }
 
@@ -146,14 +218,16 @@
     });
   };
 
-  async function submitQuestion() {
+  askForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
     const question = questionInput.value.trim();
     if (!question) return;
 
     const topK = Number(document.getElementById("topk-select").value);
     const t0 = performance.now();
     askSubmit.disabled = true;
-    askSubmit.classList.add("is-loading");
+    askSubmit.textContent = "...";
+    boost = 1.2;
 
     try {
       const res = await fetch("/chat/ask", {
@@ -167,45 +241,31 @@
       const elapsed = Math.round(performance.now() - t0);
       const sources = data.sources || [];
       resultArea.classList.remove("hidden");
-      answerMeta.textContent = `${activeMode.toUpperCase()} · ${elapsed} ms · ${sources.length} sources`;
-      sourceCountBadge.textContent = String(sources.length);
+      metaBadge.textContent = `${activeMode} · ${elapsed} ms · ${sources.length} sources`;
       answerText.innerHTML = renderCitations(data.answer);
 
       sourcesList.innerHTML = sources
         .map(
           (s, idx) => `
-          <div class="source-card milky-flank rounded-3xl p-4 space-y-1.5 text-xs transition-all enter-up" style="animation-delay:${idx * 60}ms">
-            <div class="flex items-center justify-between font-semibold">
+          <div class="source-card glass-inset rounded-2xl p-4 space-y-1 transition-all">
+            <div class="flex justify-between font-medium text-zinc-200">
               <span>[${idx + 1}] ${escapeHtml(s.source)} · p.${s.page}</span>
-              <span class="font-mono-tech muted-text">${Number(s.score).toFixed(4)}</span>
+              <span class="font-mono-tech text-purple-300">${Number(s.score).toFixed(4)}</span>
             </div>
-            <p class="muted-text leading-relaxed">${escapeHtml(s.text)}</p>
+            <p class="text-zinc-400 leading-relaxed">${escapeHtml(s.text)}</p>
           </div>`
         )
         .join("");
     } catch (err) {
       resultArea.classList.remove("hidden");
-      answerMeta.textContent = "ERROR";
+      metaBadge.textContent = "error";
       answerText.textContent = err.message;
       sourcesList.innerHTML = "";
     } finally {
       askSubmit.disabled = false;
-      askSubmit.classList.remove("is-loading");
+      askSubmit.textContent = "Ask";
     }
-  }
-
-  askForm.addEventListener("submit", (e) => {
-    e.preventDefault();
-    submitQuestion();
   });
 
-  document.querySelectorAll(".quick-prompt").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      questionInput.value = btn.dataset.prompt;
-      submitQuestion();
-    });
-  });
-
-  init3DTilt();
   checkHealth();
 })();
