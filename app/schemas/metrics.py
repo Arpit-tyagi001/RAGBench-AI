@@ -59,3 +59,4 @@ class RunMetricsReport(BaseModel):
     macro_averages: Dict[str, Optional[float]] = Field(default_factory=dict)
     by_category: Dict[str, Dict[str, Optional[float]]] = Field(default_factory=dict)
     per_question: List[QuestionEvalResult] = Field(default_factory=list)
+    

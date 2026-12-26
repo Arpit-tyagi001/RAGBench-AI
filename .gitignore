@@ -1,29 +1,41 @@
-# Python virtual environments
-.venv/
-venv/
-env/
-
-# Python cache files
-__pycache__/
-*.py[cod]
-*$py.class
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-
-# Environment variables & secrets (NEVER commit API keys)
+# --- Secrets & Environment ---
 .env
 .env.*
 !.env.example
 
-# RAGBench AI experiment outputs & local indexes
+# --- Python & Virtual Environments ---
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+htmlcov/
+.coverage
+
+# --- RAGBench AI Artifacts, Indexes & Local Data ---
 runs/
-data/indexes/
 *.faiss
 *.pkl
+*.index
+qdrant_storage/
+dump.rdb
+data/uploads/
+*.log
 
-# IDE & OS files
+# --- Frontend (if using Node/Vite/Next) ---
+frontend/node_modules/
+frontend/dist/
+frontend/.next/
+
+# --- IDE & OS (Windows / VS Code) ---
 .vscode/
 .idea/
-.DS_Store
 Thumbs.db
+Desktop.ini
+*.swp
+data/indexes/
